@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To My love, Jisel, Mrs Reeler — A Christmas Letter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =====================================================================
+       GLOBAL TYPOGRAPHY & BASE LAYOUT
+       Every element strictly uses Times New Roman with stylized variations.
+       ===================================================================== */
+    :root {
+      --cream: #f8f1e2;
+      --cream-dark: #e6d8be;
+      --cream-shadow: #d0bea0;
+      --gold: #d4af55;
+      --gold-light: #f4e2b3;
+      --ink: #38281c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Times New Roman", Times, Georgia, serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      width: 100%;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      background: linear-gradient(180deg, #020814 0%, #05162b 38%, #0a253d 68%, #0f3044 100%);
+      color: #f4ecda;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 1.5rem 1rem 5.5rem;
+    }
+
+    /* Stylized Times New Roman utility classes */
+    .tnr-smallcaps {
+      font-variant: small-caps;
+      letter-spacing: 0.14em;
+    }
+    .tnr-italic-bold {
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .tnr-spaced {
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    /* Fullscreen Polar Landscape Canvas (strictly behind UI) */
+    #polar-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main Foreground UI Container */
+    #main-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    /* Countdown Cards */
+    .countdown-box {
+      background: rgba(6, 24, 42, 0.62);
+      border: 1px solid rgba(212, 175, 85, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 12px rgba(90, 220, 180, 0.08);
+    }
+
+    /* =====================================================================
+       ENVELOPE & 3D OPENING ANIMATION (~3.6s cinematic sequence)
+       ===================================================================== */
+    .envelope-scene {
+      perspective: 1200px;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 440 / 296;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #f3e8d2 0%, #e1d0b2 100%);
+      box-shadow:
+        0 26px 54px rgba(0, 0, 0, 0.6),
+        0 8px 20px rgba(0, 0, 0, 0.42),
+        0 0 40px rgba(45, 220, 175, 0.12);
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+
+    /* Subtle shake when clicked while locked */
+    @keyframes lockedShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-1.2deg); }
+      40% { transform: translateX(8px) rotate(1.2deg); }
+      60% { transform: translateX(-6px) rotate(-0.8deg); }
+      80% { transform: translateX(6px) rotate(0.8deg); }
+    }
+    .envelope-wrapper.shake {
+      animation: lockedShake 0.45s ease-in-out;
+    }
+
+    /* Inside back lining of envelope */
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #c9b593 0%, #dfd0b4 100%);
+      z-index: 1;
+    }
+
+    /* Letter peeking/sliding out during animation */
+    .env-letter-preview {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 82%;
+      background: linear-gradient(180deg, #fdf8ec 0%, #f1e5cd 100%);
+      border: 1px solid rgba(180, 146, 80, 0.5);
+      border-radius: 6px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 1.5rem 1rem 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transform: translateY(0) scale(1);
+      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1) 1.35s, box-shadow 1.35s ease 1.35s;
+    }
+
+    .envelope-wrapper.is-open .env-letter-preview {
+      transform: translateY(-64%) scale(1.03);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Graceful settle/fade for envelope as letter takes center stage */
+    .envelope-wrapper.is-settling {
+      opacity: 0;
+      transform: translateY(26px) scale(0.95);
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.9s ease;
+    }
+
+    /* Envelope Front Pocket */
+    .env-front-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Front Address Label */
+    .env-address {
+      position: absolute;
+      bottom: 17%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 86%;
+      text-align: center;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Green Tinsel Garland Frame */
+    .env-tinsel {
+      position: absolute;
+      inset: -7px;
+      width: calc(100% + 14px);
+      height: calc(100% + 14px);
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+    }
+
+    /* Top Flap (3D flip with soft overshoot) */
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 56%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transition: transform 1.25s cubic-bezier(0.34, 1.18, 0.64, 1) 0.55s;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper.is-open .env-flap {
+      transform: rotateX(178deg);
+      z-index: 1;
+    }
+
+    .env-flap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.22));
+    }
+
+    /* Orange Hibiscus Flower Seal */
+    .hibiscus-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 84px;
+      height: 84px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      z-index: 8;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease, filter 0.4s ease;
+    }
+
+    .hibiscus-seal:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    @keyframes sealPeelAway {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+      }
+      35% {
+        opacity: 1;
+        transform: translate(-50%, -56%) scale(1.14) rotate(-6deg);
+        filter: drop-shadow(0 0 22px rgba(255, 165, 65, 0.9)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
+      }
+      60% {
+        opacity: 0.9;
+        transform: translate(-50%, -62%) scale(1.06) rotate(8deg);
+        filter: drop-shadow(0 0 28px rgba(255, 190, 90, 0.85));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -92%) scale(0.28) rotate(32deg);
+        filter: drop-shadow(0 0 0 rgba(255, 165, 65, 0));
+      }
+    }
+
+    .envelope-wrapper.is-open .hibiscus-seal {
+      animation: sealPeelAway 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       UNFOLDED PARCHMENT LETTER SHEET
+       ===================================================================== */
+    #letter-container {
+      width: 100%;
+      max-width: 650px;
+      display: none;
+      opacity: 0;
+      transform: translateY(36px) scale(0.94);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #letter-container.visible {
+      display: block;
+    }
+
+    #letter-container.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Staggered paragraph fade-in/rise when letter unfolds */
+    .letter-body > p,
+    .letter-body > div {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    #letter-container.revealed .letter-body > p,
+    #letter-container.revealed .letter-body > div {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #letter-container.revealed .letter-body > *:nth-child(1) { transition-delay: 0.25s; }
+    #letter-container.revealed .letter-body > *:nth-child(2) { transition-delay: 0.42s; }
+    #letter-container.revealed .letter-body > *:nth-child(3) { transition-delay: 0.59s; }
+    #letter-container.revealed .letter-body > *:nth-child(4) { transition-delay: 0.76s; }
+    #letter-container.revealed .letter-body > *:nth-child(5) { transition-delay: 0.93s; }
+    #letter-container.revealed .letter-body > *:nth-child(6) { transition-delay: 1.10s; }
+    #letter-container.revealed .letter-body > *:nth-child(7) { transition-delay: 1.27s; }
+    #letter-container.revealed .letter-body > *:nth-child(8) { transition-delay: 1.44s; }
+    #letter-container.revealed .letter-body > *:nth-child(9) { transition-delay: 1.61s; }
+
+    .parchment-sheet {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 252, 244, 0.92), transparent 55%),
+        radial-gradient(circle at 82% 88%, rgba(235, 219, 188, 0.72), transparent 60%),
+        linear-gradient(160deg, #fcf7ea 0%, #f3e8d0 52%, #eadbc0 100%);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 3.2rem 2.2rem 2.8rem;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.65),
+        0 0 42px rgba(72, 224, 180, 0.14),
+        inset 0 0 24px rgba(176, 142, 82, 0.2);
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .parchment-sheet {
+        padding: 4rem 3.5rem 3.5rem;
+      }
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION & EQUALIZER BARS
+       ===================================================================== */
+    #toast {
+      position: fixed;
+      top: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(8, 28, 46, 0.92);
+      border: 1px solid rgba(212, 175, 85, 0.65);
+      color: #f9eed2;
+      padding: 0.75rem 1.4rem;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 50;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 12px;
+      background: #f4e2b3;
+      border-radius: 2px;
+      transform-origin: bottom;
+      transform: scaleY(0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .music-on .eq-bar {
+      animation: eqBounce 0.9s ease-in-out infinite alternate;
+    }
+    .music-on .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .music-on .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+    .music-on .eq-bar:nth-child(4) { animation-delay: 0.12s; }
+
+    @keyframes eqBounce {
+      0% { transform: scaleY(0.25); }
+      100% { transform: scaleY(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Polar Landscape & Aurora Borealis Background Canvas -->
+  <canvas id="polar-canvas" aria-hidden="true"></canvas>
+
+  <!-- Friendly Toast Message (replaces alert) -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main Foreground Stage -->
+  <main id="main-stage">
+
+    <!-- Header & Title -->
+    <header id="page-header" class="text-center px-2">
+      <p class="tnr-spaced text-xs sm:text-sm text-[#a6ebd4] mb-1 drop-shadow">
+        ✦ A Winter Keepsake ✦
+      </p>
+      <h1 class="tnr-italic-bold text-3xl sm:text-5xl text-[#f9eed2] drop-shadow-lg">
+        To My love, Jisel, Mrs Reeler
+      </h1>
+      <p id="status-subtitle" class="tnr-smallcaps text-sm sm:text-base text-[#d9e8f2] mt-2 opacity-90">
+        Sealed until Christmas Midnight · December 25, 2026
+      </p>
+    </header>
+
+    <!-- Live Countdown Timer (Hidden once opened) -->
+    <section id="countdown-section" class="w-full max-w-md px-2" aria-label="Countdown to Christmas">
+      <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+        <div id="cd-box-days" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
+          <div id="cd-days" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Days</div>
+        </div>
+        <div id="cd-box-hours" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
+          <div id="cd-hours" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Hours</div>
+        </div>
+        <div id="cd-box-minutes" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
+          <div id="cd-minutes" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Minutes</div>
+        </div>
+        <div id="cd-box-seconds" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
+          <div id="cd-seconds" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Seconds</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Sealed Envelope -->
+    <section id="envelope-section" class="envelope-scene px-2" aria-label="Christmas Envelope">
+      <div id="envelope-wrapper" class="envelope-wrapper">
+        <div class="env-back"></div>
+
+        <!-- Inner Letter Preview that slides upward -->
+        <div class="env-letter-preview" aria-hidden="true">
+          <p class="tnr-italic-bold text-base sm:text-lg text-[#4a3525]">To My love, Jisel, Mrs Reeler</p>
+          <div class="w-16 h-px bg-[#c9a24a] my-2 opacity-70"></div>
+          <p class="text-xs sm:text-sm text-[#6b523d] italic">Merry Christmas…</p>
+        </div>
+
+        <!-- Front Pocket Triangular Folds -->
+        <svg class="env-front-svg" viewBox="0 0 440 296" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="leftFold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#e9dbc2" />
+              <stop offset="100%" stop-color="#f7efe0" />
+            </linearGradient>
+            <linearGradient id="rightFold" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#e5d5b9" />
+              <stop offset="100%" stop-color="#f6eddd" />
+            </linearGradient>
+            <linearGradient id="bottomFold" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#efe3cb" />
+              <stop offset="100%" stop-color="#faf3e6" />
+            </linearGradient>
+          </defs>
+          <polygon points="0,0 220,162 0,296" fill="url(#leftFold)" stroke="#d5c3a4" stroke-width="1" />
+          <polygon points="440,0 220,162 440,296" fill="url(#rightFold)" stroke="#d5c3a4" stroke-width="1" />
+          <polygon points="0,296 220,144 440,296" fill="url(#bottomFold)" stroke="#d2bf9f" stroke-width="1" />
+        </svg>
+
+        <!-- Recipient Inscription on Envelope -->
+        <div class="env-address">
+          <p class="tnr-italic-bold text-lg sm:text-xl text-[#3b291a] drop-shadow-sm">
+            To My love, Jisel, Mrs Reeler
+          </p>
+        </div>
+
+        <!-- Green Tinsel Garland drawn around Envelope Edges -->
+        <svg class="env-tinsel" viewBox="0 0 454 310" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="tinselGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#144529" />
+              <stop offset="35%" stop-color="#2c8452" />
+              <stop offset="68%" stop-color="#195934" />
+              <stop offset="100%" stop-color="#359b61" />
+            </linearGradient>
+          </defs>
+          <rect x="7" y="7" width="440" height="296" rx="10" fill="none" stroke="url(#tinselGrad)" stroke-width="8" stroke-dasharray="10 4 5 3" />
+          <rect x="7" y="7" width="440" height="296" rx="10" fill="none" stroke="#62d994" stroke-width="2" stroke-dasharray="4 10" opacity="0.65" />
+          <!-- Shimmering gold, red, orange & silver glitter flecks -->
+          <circle cx="28" cy="7" r="2.8" fill="#ffd966" />
+          <circle cx="105" cy="7" r="2.5" fill="#ff7a1a" />
+          <circle cx="185" cy="7" r="2.7" fill="#d9383e" />
+          <circle cx="275" cy="7" r="2.5" fill="#ffd966" />
+          <circle cx="355" cy="7" r="2.7" fill="#eef4f7" />
+          <circle cx="426" cy="7" r="2.8" fill="#ff7a1a" />
+          <circle cx="40" cy="303" r="2.7" fill="#d9383e" />
+          <circle cx="130" cy="303" r="2.6" fill="#ffd966" />
+          <circle cx="228" cy="303" r="2.8" fill="#ff7a1a" />
+          <circle cx="325" cy="303" r="2.6" fill="#eef4f7" />
+          <circle cx="415" cy="303" r="2.7" fill="#ffd966" />
+          <circle cx="7" cy="75" r="2.6" fill="#eef4f7" />
+          <circle cx="7" cy="155" r="2.8" fill="#ff7a1a" />
+          <circle cx="7" cy="235" r="2.6" fill="#ffd966" />
+          <circle cx="447" cy="75" r="2.6" fill="#d9383e" />
+          <circle cx="447" cy="155" r="2.8" fill="#ffd966" />
+          <circle cx="447" cy="235" r="2.6" fill="#ff7a1a" />
+        </svg>
+
+        <!-- 3D Flipping Top Flap -->
+        <div class="env-flap">
+          <svg viewBox="0 0 440 166" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="flapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f7efe0" />
+                <stop offset="100%" stop-color="#e7d6b9" />
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 440,0 220,164" fill="url(#flapGrad)" stroke="#d1be9d" stroke-width="1.2" />
+          </svg>
+        </div>
+
+        <!-- Detailed Layered Orange Hibiscus Flower Seal -->
+        <button id="hibiscus-seal" class="hibiscus-seal" type="button" aria-label="Orange Hibiscus Seal">
+          <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+            <defs>
+              <radialGradient id="hibiscusPetal" cx="50%" cy="82%" r="76%">
+                <stop offset="0%" stop-color="#8c1a00" />
+                <stop offset="28%" stop-color="#e3480e" />
+                <stop offset="68%" stop-color="#ff7a1a" />
+                <stop offset="100%" stop-color="#ffb845" />
+              </radialGradient>
+              <radialGradient id="hibiscusCore" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#5a0905" />
+                <stop offset="65%" stop-color="#b8220b" />
+                <stop offset="100%" stop-color="#ff7a1a" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <g transform="translate(50,50)">
+              <path d="M0,-6 C-17,-14 -25,-34 -12,-43 C-4,-48 4,-48 12,-43 C25,-34 17,-14 0,-6 Z" fill="url(#hibiscusPetal)" transform="rotate(0)" />
+              <path d="M0,-6 C-17,-14 -25,-34 -12,-43 C-4,-48 4,-48 12,-43 C25,-34 17,-14 0,-6 Z" fill="url(#hibiscusPetal)" transform="rotate(72)" />
+              <path d="M0,-6 C-17,-14 -25,-34 -12,-43 C-4,-48 4,-48 12,-43 C25,-34 17,-14 0,-6 Z" fill="url(#hibiscusPetal)" transform="rotate(144)" />
+              <path d="M0,-6 C-17,-14 -25,-34 -12,-43 C-4,-48 4,-48 12,-43 C25,-34 17,-14 0,-6 Z" fill="url(#hibiscusPetal)" transform="rotate(216)" />
+              <path d="M0,-6 C-17,-14 -25,-34 -12,-43 C-4,-48 4,-48 12,-43 C25,-34 17,-14 0,-6 Z" fill="url(#hibiscusPetal)" transform="rotate(288)" />
+              <circle cx="0" cy="0" r="14" fill="url(#hibiscusCore)" />
+              <line x1="0" y1="0" x2="10" y2="-16" stroke="#fff3c4" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="6" cy="-10" r="2.1" fill="#ffd94a" />
+              <circle cx="9" cy="-12" r="2.2" fill="#ffbe26" />
+              <circle cx="7" cy="-14" r="2" fill="#ffe680" />
+              <circle cx="11" cy="-15" r="2.2" fill="#ffd94a" />
+              <circle cx="10.5" cy="-18.5" r="2.1" fill="#d92626" />
+              <circle cx="13" cy="-17" r="1.9" fill="#d92626" />
+              <circle cx="8" cy="-17.5" r="1.8" fill="#d92626" />
+            </g>
+          </svg>
+        </button>
+      </div>
+      <p id="envelope-hint" class="text-center text-xs sm:text-sm italic text-[#cde4f0] mt-5 opacity-85">
+        Tap the orange hibiscus seal…
+      </p>
+    </section>
+
+    <!-- Full Unfolded Parchment Letter Sheet -->
+    <section id="letter-container" aria-label="Opened Christmas Letter">
+      <article class="parchment-sheet">
+
+        <!-- Evergreen Garland Border -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 820" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="letterGarland" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#174d30" />
+              <stop offset="50%" stop-color="#2c7a4d" />
+              <stop offset="100%" stop-color="#174d30" />
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="584" height="804" rx="10" fill="none" stroke="url(#letterGarland)" stroke-width="6" stroke-dasharray="10 4 6 4" opacity="0.88" />
+          <rect x="15" y="15" width="570" height="790" rx="8" fill="none" stroke="#c9a24a" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.72" />
+        </svg>
+
+        <!-- Corner Christmas Tree Ornament Clusters -->
+        <svg class="absolute top-2 left-2 w-24 h-24 pointer-events-none" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M4,4 Q35,6 68,18" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <path d="M4,4 Q6,35 18,68" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <line x1="36" y1="10" x2="36" y2="24" stroke="#c9a24a" stroke-width="1" />
+          <circle cx="36" cy="29" r="6" fill="#c02832" />
+          <circle cx="34" cy="27" r="1.8" fill="#ffd2d5" opacity="0.8" />
+          <line x1="16" y1="42" x2="26" y2="42" stroke="#c9a24a" stroke-width="1" />
+          <circle cx="29" cy="48" r="5" fill="#e6a825" />
+          <circle cx="27.5" cy="46.5" r="1.5" fill="#fff4c4" opacity="0.85" />
+          <circle cx="56" cy="15" r="3.5" fill="#ff7a1a" />
+          <circle cx="20" cy="12" r="2.2" fill="#ffe89c" />
+        </svg>
+
+        <svg class="absolute top-2 right-2 w-24 h-24 pointer-events-none" viewBox="0 0 100 100" aria-hidden="true" style="transform: scaleX(-1);">
+          <path d="M4,4 Q35,6 68,18" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <path d="M4,4 Q6,35 18,68" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <line x1="36" y1="10" x2="36" y2="24" stroke="#c9a24a" stroke-width="1" />
+          <circle cx="36" cy="29" r="6" fill="#e6a825" />
+          <circle cx="34" cy="27" r="1.8" fill="#fff4c4" opacity="0.85" />
+          <line x1="16" y1="42" x2="26" y2="42" stroke="#c9a24a" stroke-width="1" />
+          <circle cx="29" cy="48" r="5" fill="#c02832" />
+          <circle cx="56" cy="15" r="3.5" fill="#eef4f7" />
+          <circle cx="20" cy="12" r="2.2" fill="#ffe89c" />
+        </svg>
+
+        <svg class="absolute bottom-2 left-2 w-20 h-20 pointer-events-none" viewBox="0 0 100 100" aria-hidden="true" style="transform: scaleY(-1);">
+          <path d="M4,4 Q35,6 68,18" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <path d="M4,4 Q6,35 18,68" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <circle cx="36" cy="14" r="4.5" fill="#c02832" />
+          <circle cx="16" cy="38" r="4.5" fill="#ff7a1a" />
+          <circle cx="50" cy="19" r="3" fill="#e6a825" />
+        </svg>
+
+        <svg class="absolute bottom-2 right-2 w-20 h-20 pointer-events-none" viewBox="0 0 100 100" aria-hidden="true" style="transform: scale(-1, -1);">
+          <path d="M4,4 Q35,6 68,18" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <path d="M4,4 Q6,35 18,68" stroke="#1e5c3a" stroke-width="5" fill="none" stroke-linecap="round" />
+          <circle cx="36" cy="14" r="4.5" fill="#e6a825" />
+          <circle cx="16" cy="38" r="4.5" fill="#c02832" />
+          <circle cx="50" cy="19" r="3" fill="#ff7a1a" />
+        </svg>
+
+        <!-- Letter Heading -->
+        <div class="text-center mb-6">
+          <p class="tnr-spaced text-xs text-[#8f6a2b]">December 25, 2026</p>
+          <h2 class="tnr-italic-bold text-2xl sm:text-3xl text-[#2d1f14] mt-1">Merry Christmas</h2>
+          <div class="w-24 h-px bg-[#c9a24a] mx-auto mt-3 opacity-80"></div>
+        </div>
+
+        <!-- Personal Christmas Letter Body -->
+        <div class="letter-body text-[#38281c] text-base sm:text-[1.08rem] leading-[1.85] space-y-5 relative z-10">
+          <p class="tnr-italic-bold text-xl text-[#261a12]">
+            Merry Christmas, my love,
+          </p>
+
+          <p>
+            I wish I could say it to you personally, wish I was beside you as the clock turns 12 and could whisper in your ear, &ldquo;Merry Christmas, my love.&rdquo;
+          </p>
+
+          <p>
+            This will be our first Christmas as lovers, and I&rsquo;m happy that it&rsquo;s you. We may not be together, but I still appreciate it.
+          </p>
+
+          <p>
+            I find it funny every time you tell me you don&rsquo;t know what to get me for a gift, because I already got the best gift possible: you. You are and will forever be the greatest gift that I have gotten. I couldn&rsquo;t ask for anything better.
+          </p>
+
+          <p>
+            You&rsquo;re the light that guides me in my darkest moments, the shadow that comforts me in times of loneliness, the fire that warms me in the coldest hours, and the ice that cools me in the hottest. You are the air that I need to breathe, the water that refreshes me, and the food that nourishes me.
+          </p>
+
+          <p>
+            You have given my life meaning, reason, and passion. You are the very thing that drives my life forward, my reason for waking up and staying up late. Your love is what keeps me from simply existing; you are what makes me feel alive.
+          </p>
+
+          <p>
+            If I could ask for another gift, that would be to love you forever, forever beyond life and beyond death. To be with you forever is something I wish for. Loving you forever is easy because you make it easy to love you.
+          </p>
+
+          <p>
+            Again, Merry Christmas, my love. To us, and to a beautiful future full of ups and downs, but mostly ups. More Christmas days to us.
+          </p>
+
+          <div class="pt-4 text-right">
+            <p class="italic text-[#5e4632]">Lovingly yours forever and ever,</p>
+            <p class="tnr-italic-bold text-xl sm:text-2xl text-[#261a12] mt-1">
+              Dennis, Reeler.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 text-center">
+          <button id="replay-btn" type="button" class="tnr-smallcaps text-xs sm:text-sm px-5 py-2 rounded-full border border-[#b89242] text-[#5e4621] hover:bg-[#e8d9bc] transition cursor-pointer">
+            Replay Opening
+          </button>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Discreet Sound/Music Toggle & Narration Controls (Bottom-Left) -->
+  <div class="fixed bottom-4 left-4 z-30 flex flex-wrap items-center gap-2 max-w-[calc(100vw-2rem)]">
+    <button id="music-toggle" type="button" aria-label="Toggle music"
+      class="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#071c30]/80 border border-[#d4af55]/50 text-[#f4e2b3] text-xs sm:text-sm tnr-smallcaps backdrop-blur-md shadow-lg hover:bg-[#0d2d4a] transition cursor-pointer">
+      <span class="flex items-end gap-0.5 h-3" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </span>
+      <span id="music-label">Sound Off</span>
+    </button>
+
+    <!-- Opened-State Track Selector: Swan Lake vs. Last Night on Earth -->
+    <div id="track-controls" class="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#071c30]/85 border border-[#d4af55]/50 backdrop-blur-md shadow-lg">
+      <label for="track-select" class="sr-only">Choose opened letter music</label>
+      <select id="track-select" aria-label="Opened letter music track"
+        class="bg-[#133857] text-[#f9eed2] text-xs tnr-smallcaps rounded-full px-2.5 py-1 border border-[#d4af55]/40 focus:outline-none cursor-pointer">
+        <option value="swan-lake">Swan Lake</option>
+        <option value="last-night-on-earth">Last Night on Earth</option>
+      </select>
+    </div>
+
+    <!-- Narration Controls (Shown once the letter is opened) -->
+    <div id="narration-controls" class="hidden flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#071c30]/85 border border-[#d4af55]/50 backdrop-blur-md shadow-lg">
+      <button id="narration-play-btn" type="button" class="px-3 py-1 rounded-full bg-[#133857] hover:bg-[#1c4f78] text-[#f9eed2] text-xs tnr-smallcaps transition cursor-pointer">
+    <!-- Opened-State Track Selector: Last Night on Earth (default) vs. Swan Lake -->
+    <div id="track-controls" class="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#071c30]/85 border border-[#d4af55]/50 backdrop-blur-md shadow-lg">
+      <label for="track-select" class="sr-only">Choose opened letter music</label>
+      <select id="track-select" aria-label="Opened letter music track"
+        class="bg-[#133857] text-[#f9eed2] text-xs tnr-smallcaps rounded-full px-2.5 py-1 border border-[#d4af55]/40 focus:outline-none cursor-pointer">
+        <option value="last-night-on-earth" selected>Last Night on Earth</option>
+        <option value="swan-lake">Swan Lake</option>
+      </select>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. TIME-LOCK CONFIGURATION & DOM REFERENCES
+       ===================================================================== */
+    const TARGET_DATE = new Date(2026, 11, 25, 0, 0, 0); // Dec 25, 2026 00:00:00 local time
+    let isOpened = false;
+    let toastTimer = null;
+
+    const cdDays = document.getElementById('cd-days');
+    const cdHours = document.getElementById('cd-hours');
+    const cdMinutes = document.getElementById('cd-minutes');
+    const cdSeconds = document.getElementById('cd-seconds');
+    const countdownSection = document.getElementById('countdown-section');
+    const statusSubtitle = document.getElementById('status-subtitle');
+    const envelopeSection = document.getElementById('envelope-section');
+    const envelopeWrapper = document.getElementById('envelope-wrapper');
+    const hibiscusSeal = document.getElementById('hibiscus-seal');
+    const envelopeHint = document.getElementById('envelope-hint');
+    const letterContainer = document.getElementById('letter-container');
+    const replayBtn = document.getElementById('replay-btn');
+    const musicToggle = document.getElementById('music-toggle');
+    const musicLabel = document.getElementById('music-label');
+    const trackSelect = document.getElementById('track-select');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    }
+
+    function pad(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    }
+
+    function isUnlocked() {
+      return new Date() >= TARGET_DATE;
+    }
+
+    /* =====================================================================
+       2. SELF-CONTAINED WEB AUDIO API MUSIC ENGINE
+          - Waiting: Music-box "Silent Night"
+          - Opening: Brass-like fanfare + celesta chime arpeggio
+          - Opened: Synthesized "Swan Lake" (Act II, No. 10) OR hosted
+            ./last-night-on-earth.mp3 / .ogg (with piano ballad fallback)
+       ===================================================================== */
+    const MusicEngine = {
+      ctx: null,
+      masterGain: null,
+      isPlaying: false,
+      mode: 'waiting',
+      selectedTrack: 'last-night-on-earth', // 'last-night-on-earth' | 'swan-lake'
+      customSongEl: new Audio(),
+      hasCustomSong: false,
+      autoSongChecked: false,
+      loopTimer: null,
+      stepIndex: 0,
+
+      noteFreq(note) {
+        if (!note) return 0;
+        const map = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+        const m = note.match(/^([A-G][#b]?)(\d)$/);
+        if (!m) return 0;
+        const midi = (parseInt(m[2], 10) + 1) * 12 + map[m[1]];
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      },
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.28;
+            this.masterGain.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          return true;
+        } catch (err) {
+          return false;
+        }
+      },
+
+      setMasterVolume(targetGain, duration = 0.7) {
+        if (!this.ctx || !this.masterGain) return;
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+        this.masterGain.gain.linearRampToValueAtTime(targetGain, now + duration);
+      },
+
+      initCustomSong() {
+        this.customSongEl.loop = true;
+        this.customSongEl.preload = 'metadata';
+        this.customSongEl.volume = 0.62;
+      },
+
+      async probeHostedSong() {
+        if (this.autoSongChecked || this.hasCustomSong) return;
+        this.autoSongChecked = true;
+        for (const candidate of ['./last-night-on-earth.mp3', './last-night-on-earth.ogg']) {
+          try {
+            const res = await fetch(candidate, { method: 'HEAD' });
+            if (res.ok) {
+              this.customSongEl.src = candidate;
+              this.hasCustomSong = true;
+              break;
+            }
+          } catch (_) {
+            // Ignore missing file on static/local hosts
+          }
+        }
+      },
+
+      async setTrack(track) {
+        this.selectedTrack = track;
+        if (track === 'last-night-on-earth') {
+          await this.probeHostedSong();
+        }
+        if (this.isPlaying && isOpened) {
+          this.startOpenedMusic();
+        }
+      },
+
+      playTone(freq, dur, type = 'sine', gainVal = 0.2, delay = 0) {
+        if (!this.ctx || !freq) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      },
+
+      playFanfare() {
+        if (!this.isPlaying || !this.init()) return;
+        const brassChord = ['C3', 'G3', 'C4', 'E4', 'G4'];
+        brassChord.forEach((n, i) => {
+          this.playTone(this.noteFreq(n), 2.8, 'sawtooth', 0.048, i * 0.1);
+        });
+        const chimes = ['C5', 'E5', 'G5', 'B5', 'C6', 'E6', 'G6'];
+        chimes.forEach((n, i) => {
+          this.playTone(this.noteFreq(n), 1.9, 'sine', 0.14, 0.75 + i * 0.19);
+        });
+      },
+
+      stopLoop() {
+        if (this.loopTimer) {
+          clearTimeout(this.loopTimer);
+          this.loopTimer = null;
+        }
+        if (!this.customSongEl.paused) {
+          this.customSongEl.pause();
+        }
+      },
+
+      startWaitingLoop() {
+        this.stopLoop();
+        this.mode = 'waiting';
+        this.stepIndex = 0;
+        const melody = [
+          ['G4', 600], ['A4', 250], ['G4', 350], ['E4', 900],
+          ['G4', 600], ['A4', 250], ['G4', 350], ['E4', 900],
+          ['D5', 650], ['D5', 350], ['B4', 900],
+          ['C5', 650], ['C5', 350], ['G4', 950],
+          ['A4', 600], ['A4', 300], ['C5', 550], ['B4', 300], ['A4', 350],
+          ['G4', 550], ['A4', 280], ['G4', 320], ['E4', 950]
+        ];
+        const tick = () => {
+          if (!this.isPlaying || this.mode !== 'waiting') return;
+          const [note, ms] = melody[this.stepIndex % melody.length];
+          this.playTone(this.noteFreq(note), (ms / 1000) * 1.4, 'sine', 0.13);
+          this.playTone(this.noteFreq(note) * 2, (ms / 1000) * 0.7, 'triangle', 0.03);
+          this.stepIndex++;
+          this.loopTimer = setTimeout(tick, ms);
+        };
+        tick();
+      },
+
+      startSwanLakeLoop() {
+        this.stopLoop();
+        this.mode = 'opened';
+        this.stepIndex = 0;
+        const melody = [
+          ['E5', 950, 'A3'], ['A4', 420, 'C4'], ['B4', 420, 'E4'], ['C5', 420, 'A3'], ['D5', 420, 'C4'],
+          ['E5', 750, 'A3'], ['C5', 420, 'E4'], ['E5', 750, 'A3'], ['C5', 420, 'E4'],
+          ['E5', 750, 'A3'], ['A4', 420, 'C4'], ['C5', 420, 'E4'], ['A4', 420, 'A3'], ['F4', 420, 'D4'], ['C5', 420, 'F4'],
+          ['A4', 1100, 'E4'], [null, 300, 'E3'],
+          ['D5', 420, 'G3'], ['C5', 420, 'B3'], ['B4', 420, 'D4'], ['A4', 420, 'E4'],
+          ['E5', 950, 'A3'], ['A4', 420, 'C4'], ['B4', 420, 'E4'], ['C5', 420, 'A3'], ['D5', 420, 'C4'],
+          ['E5', 850, 'A3'], ['C5', 420, 'E4'], ['A4', 1200, 'A3']
+        ];
+        const tick = () => {
+          if (!this.isPlaying || this.mode !== 'opened') return;
+          const [note, ms, bass] = melody[this.stepIndex % melody.length];
+          if (note) {
+            this.playTone(this.noteFreq(note), (ms / 1000) * 1.15, 'triangle', 0.14);
+          }
+          if (bass) {
+            this.playTone(this.noteFreq(bass), (ms / 1000) * 1.6, 'sine', 0.08);
+          }
+          this.stepIndex++;
+          this.loopTimer = setTimeout(tick, ms);
+        };
+        tick();
+      },
+
+      startLastNightPianoLoop() {
+        this.stopLoop();
+        this.mode = 'opened';
+        this.stepIndex = 0;
+        // Gentle, warm piano ballad chord-arpeggio fallback when no MP3 is loaded
+        const progression = [
+          [['G3', 'B3', 'D4'], 'G4', 900],
+          [['G3', 'B3', 'D4'], 'F#4', 450],
+          [['G3', 'B3', 'D4'], 'D4', 450],
+          [['C3', 'E3', 'G3'], 'E4', 900],
+          [['C3', 'E3', 'G3'], 'D4', 450],
+          [['C3', 'E3', 'G3'], 'C4', 450],
+          [['D3', 'F#3', 'A3'], 'D4', 900],
+          [['D3', 'F#3', 'A3'], 'E4', 450],
+          [['D3', 'F#3', 'A3'], 'F#4', 450],
+          [['G3', 'B3', 'D4'], 'G4', 1200],
+          [['E3', 'G3', 'B3'], 'E4', 900],
+          [['C3', 'E3', 'G3'], 'G4', 900]
+        ];
+        const tick = () => {
+          if (!this.isPlaying || this.mode !== 'opened' || this.selectedTrack !== 'last-night-on-earth') return;
+          const [chord, melodyNote, ms] = progression[this.stepIndex % progression.length];
+          chord.forEach((n, idx) => {
+            this.playTone(this.noteFreq(n), (ms / 1000) * 1.8, 'sine', 0.075, idx * 0.07);
+          });
+          if (melodyNote) {
+            this.playTone(this.noteFreq(melodyNote), (ms / 1000) * 1.5, 'triangle', 0.11, 0.12);
+          }
+          this.stepIndex++;
+          this.loopTimer = setTimeout(tick, ms);
+        };
+        tick();
+      },
+
+      async startOpenedMusic() {
+        this.stopLoop();
+        this.mode = 'opened';
+        if (this.selectedTrack === 'last-night-on-earth') {
+          await this.probeHostedSong();
+          if (!this.isPlaying || this.mode !== 'opened' || this.selectedTrack !== 'last-night-on-earth') return;
+          if (this.hasCustomSong) {
+            this.customSongEl.volume = 0.62;
+            this.customSongEl.play().catch(() => {
+              this.startLastNightPianoLoop();
+            });
+            return;
+          }
+          this.startLastNightPianoLoop();
+        } else {
+          this.startSwanLakeLoop();
+        }
+      },
+
+      toggle() {
+        if (this.isPlaying) {
+          this.isPlaying = false;
+          this.stopLoop();
+          musicToggle.classList.remove('music-on');
+          musicLabel.textContent = 'Sound Off';
+        } else {
+          if (!this.init()) {
+            showToast('Audio is not supported in this browser.');
+            return;
+          }
+          this.isPlaying = true;
+          musicToggle.classList.add('music-on');
+          musicLabel.textContent = 'Sound On';
+          if (isOpened) {
+            this.startOpenedMusic();
+          } else {
+            this.startWaitingLoop();
+          }
+        }
+      }
+    };
+
+    MusicEngine.initCustomSong();
+    MusicEngine.probeHostedSong();
+    musicToggle.addEventListener('click', () => MusicEngine.toggle());
+    trackSelect.addEventListener('change', (e) => MusicEngine.setTrack(e.target.value));
+
+    /* =====================================================================
+       3. COUNTDOWN & OPENING / RESET SEQUENCES
+       ===================================================================== */
+    function updateCountdown() {
+      const now = new Date();
+      const diff = TARGET_DATE - now;
+
+      if (diff <= 0) {
+        cdDays.textContent = '00';
+        cdHours.textContent = '00';
+        cdMinutes.textContent = '00';
+        cdSeconds.textContent = '00';
+        if (!isOpened) {
+          openLetterSequence();
+        }
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      cdDays.textContent = pad(days);
+      cdHours.textContent = pad(hours);
+      cdMinutes.textContent = pad(minutes);
+      cdSeconds.textContent = pad(seconds);
+    }
+
+    function openLetterSequence() {
+      if (isOpened) return;
+      isOpened = true;
+
+      countdownSection.style.display = 'none';
+      statusSubtitle.textContent = 'Merry Christmas · Opened with Love';
+      envelopeHint.textContent = 'Opening your Christmas letter…';
+
+      if (MusicEngine.isPlaying) {
+        MusicEngine.stopLoop();
+        MusicEngine.playFanfare();
+      }
+
+      envelopeWrapper.classList.add('is-open');
+
+      setTimeout(() => {
+        envelopeWrapper.classList.add('is-settling');
+      }, 2700);
+
+      setTimeout(() => {
+        envelopeSection.style.display = 'none';
+        letterContainer.classList.add('visible');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            letterContainer.classList.add('revealed');
+          });
+        });
+        if (MusicEngine.isPlaying) {
+          MusicEngine.startOpenedMusic();
+        }
+      }, 3600);
+    }
+
+    function resetToEnvelope() {
+      isOpened = false;
+      letterContainer.classList.remove('revealed');
+      setTimeout(() => {
+        letterContainer.classList.remove('visible');
+        envelopeWrapper.classList.remove('is-open', 'is-settling');
+        envelopeSection.style.display = 'block';
+        envelopeHint.textContent = 'Tap the orange hibiscus seal…';
+        if (new Date() < TARGET_DATE) {
+          countdownSection.style.display = 'block';
+          statusSubtitle.textContent = 'Sealed until Christmas Midnight · December 25, 2026';
+          if (MusicEngine.isPlaying) MusicEngine.startWaitingLoop();
+        } else {
+          setTimeout(() => openLetterSequence(), 500);
+        }
+      }, 450);
+    }
+
+    hibiscusSeal.addEventListener('click', () => {
+      if (isUnlocked()) {
+        openLetterSequence();
+      } else {
+        envelopeWrapper.classList.remove('shake');
+        void envelopeWrapper.offsetWidth;
+        envelopeWrapper.classList.add('shake');
+        showToast('Patience, love! This letter opens on December 25 at 00:00.');
+      }
+    });
+
+    replayBtn.addEventListener('click', resetToEnvelope);
+
+    /* =====================================================================
+       4. SECRET PREVIEW SEQUENCE (Minutes → Days → Seconds → Hours)
+       ===================================================================== */
+    const SECRET_SEQUENCE = ['minutes', 'days', 'seconds', 'hours'];
+    let secretProgress = 0;
+
+    function handleSecretTap(unit) {
+      if (isOpened) return;
+      if (unit === SECRET_SEQUENCE[secretProgress]) {
+        secretProgress++;
+        if (secretProgress === SECRET_SEQUENCE.length) {
+          secretProgress = 0;
+          openLetterSequence();
+        }
+      } else {
+        secretProgress = unit === SECRET_SEQUENCE[0] ? 1 : 0;
+      }
+    }
+
+    document.getElementById('cd-box-days').addEventListener('click', () => handleSecretTap('days'));
+    document.getElementById('cd-box-hours').addEventListener('click', () => handleSecretTap('hours'));
+    document.getElementById('cd-box-minutes').addEventListener('click', () => handleSecretTap('minutes'));
+    document.getElementById('cd-box-seconds').addEventListener('click', () => handleSecretTap('seconds'));
+
+    /* =====================================================================
+       5. POLAR LANDSCAPE & AURORA BOREALIS CANVAS
+       ===================================================================== */
+    const canvas = document.getElementById('polar-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let snowflakes = [];
+    let stars = [];
+    let auroraTime = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      createParticles();
+    }
+
+    function createParticles() {
+      const snowCount = Math.min(110, Math.floor((width * height) / 12000));
+      snowflakes = Array.from({ length: snowCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.4 + 0.9,
+        speedY: Math.random() * 0.65 + 0.25,
+        speedX: Math.random() * 0.4 - 0.2,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: Math.random() * 0.015 + 0.005,
+        opacity: Math.random() * 0.55 + 0.28
+      }));
+
+      const starCount = Math.min(65, Math.floor((width * height) / 20000));
+      stars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * (height * 0.6),
+        r: Math.random() * 1.4 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.008
+      }));
+    }
+
+    function drawAuroraRibbon(baseY, amplitude, speed, colorTop, colorBottom, waveScale) {
+      ctx.save();
+      ctx.beginPath();
+      const step = 18;
+      ctx.moveTo(0, baseY);
+      for (let x = 0; x <= width + step; x += step) {
+        const y = baseY
+          + Math.sin(x * waveScale + auroraTime * speed) * amplitude
+          + Math.cos(x * waveScale * 0.5 - auroraTime * speed * 0.7) * (amplitude * 0.45);
+        ctx.lineTo(x, y);
+      }
+      for (let x = width + step; x >= 0; x -= step) {
+        const curtainH = 115 + Math.sin(x * 0.009 + auroraTime * 0.9) * 35;
+        const y = baseY
+          + Math.sin(x * waveScale + auroraTime * speed) * amplitude
+          + Math.cos(x * waveScale * 0.5 - auroraTime * speed * 0.7) * (amplitude * 0.45)
+          - curtainH;
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, baseY - 140, 0, baseY + 25);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(0.35, colorTop);
+      grad.addColorStop(0.8, colorBottom);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPineTree(x, baseY, treeHeight) {
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const topY = baseY - treeHeight + i * (treeHeight * 0.22);
+        const layerH = treeHeight * 0.36;
+        const halfW = (i + 1) * (treeHeight * 0.14);
+        ctx.fillStyle = '#071b24';
+        ctx.beginPath();
+        ctx.moveTo(x, topY);
+        ctx.lineTo(x - halfW, topY + layerH);
+        ctx.lineTo(x + halfW, topY + layerH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(205, 232, 248, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(x, topY);
+        ctx.lineTo(x - halfW * 0.55, topY + layerH * 0.45);
+        ctx.lineTo(x + halfW * 0.35, topY + layerH * 0.35);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPolarLandscape() {
+      const horizonY = height * 0.72;
+
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, horizonY - 25);
+      ctx.lineTo(width * 0.14, horizonY - 82);
+      ctx.lineTo(width * 0.28, horizonY - 38);
+      ctx.lineTo(width * 0.44, horizonY - 108);
+      ctx.lineTo(width * 0.59, horizonY - 46);
+      ctx.lineTo(width * 0.76, horizonY - 94);
+      ctx.lineTo(width * 0.9, horizonY - 35);
+      ctx.lineTo(width, horizonY - 62);
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      const mtnGrad = ctx.createLinearGradient(0, horizonY - 110, 0, height);
+      mtnGrad.addColorStop(0, '#133147');
+      mtnGrad.addColorStop(0.5, '#0b2234');
+      mtnGrad.addColorStop(1, '#061522');
+      ctx.fillStyle = mtnGrad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, horizonY + 18);
+      ctx.quadraticCurveTo(width * 0.26, horizonY - 14, width * 0.52, horizonY + 26);
+      ctx.quadraticCurveTo(width * 0.78, horizonY + 56, width, horizonY + 10);
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      const snowGrad = ctx.createLinearGradient(0, horizonY - 10, 0, height);
+      snowGrad.addColorStop(0, 'rgba(186, 224, 240, 0.36)');
+      snowGrad.addColorStop(0.32, 'rgba(42, 92, 118, 0.72)');
+      snowGrad.addColorStop(1, '#061621');
+      ctx.fillStyle = snowGrad;
+      ctx.fill();
+
+      const baseH = Math.min(110, Math.max(65, height * 0.14));
+      drawPineTree(width * 0.04, horizonY + 42, baseH);
+      drawPineTree(width * 0.09, horizonY + 52, baseH * 0.78);
+      drawPineTree(width * 0.93, horizonY + 48, baseH * 0.9);
+      drawPineTree(width * 0.97, horizonY + 40, baseH * 0.72);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      auroraTime += 0.012;
+
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.22 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(235, 248, 255, ${alpha})`;
+        ctx.fill();
+      }
+
+      drawAuroraRibbon(height * 0.34, 28, 0.85, 'rgba(130, 80, 220, 0.14)', 'rgba(32, 230, 175, 0.28)', 0.0038);
+      drawAuroraRibbon(height * 0.42, 34, 0.62, 'rgba(42, 200, 230, 0.16)', 'rgba(56, 238, 150, 0.22)', 0.0031);
+      drawAuroraRibbon(height * 0.28, 20, 1.05, 'rgba(200, 90, 210, 0.10)', 'rgba(60, 220, 195, 0.18)', 0.0046);
+
+      drawPolarLandscape();
+
+      for (const f of snowflakes) {
+        f.wobble += f.wobbleSpeed;
+        f.x += f.speedX + Math.sin(f.wobble) * 0.25;
+        f.y += f.speedY;
+        if (f.y > height + 6) {
+          f.y = -6;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 6) f.x = -6;
+        if (f.x < -6) f.x = width + 6;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    animate();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
