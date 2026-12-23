@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A winter keepsake, sealed until Christmas Midnight · December 25, 2026." />
+  <meta property="og:title" content="To My love, Jisel, Mrs Reeler — A Christmas Letter" />
+  <meta property="og:description" content="A winter keepsake, sealed until Christmas Midnight · December 25, 2026." />
+  <meta property="og:type" content="website" />
   <title>To My love, Jisel, Mrs Reeler — A Christmas Letter</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -686,17 +690,17 @@
 
   </main>
 
-  <!-- Discreet Sound/Music Toggle & Narration Controls (Bottom-Left) -->
+  <!-- Discreet Sound/Music Toggle & Track Controls (Bottom-Left) -->
   <div class="fixed bottom-4 left-4 z-30 flex flex-wrap items-center gap-2 max-w-[calc(100vw-2rem)]">
     <button id="music-toggle" type="button" aria-label="Toggle music"
-      class="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#071c30]/80 border border-[#d4af55]/50 text-[#f4e2b3] text-xs sm:text-sm tnr-smallcaps backdrop-blur-md shadow-lg hover:bg-[#0d2d4a] transition cursor-pointer">
+      class="music-on flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#071c30]/80 border border-[#d4af55]/50 text-[#f4e2b3] text-xs sm:text-sm tnr-smallcaps backdrop-blur-md shadow-lg hover:bg-[#0d2d4a] transition cursor-pointer">
       <span class="flex items-end gap-0.5 h-3" aria-hidden="true">
         <span class="eq-bar"></span>
         <span class="eq-bar"></span>
         <span class="eq-bar"></span>
         <span class="eq-bar"></span>
       </span>
-      <span id="music-label">Sound Off</span>
+      <span id="music-label">Sound On</span>
     </button>
 
     <!-- Opened-State Track Selector: Last Night on Earth (default) vs. Swan Lake -->
@@ -754,20 +758,21 @@
        2. SELF-CONTAINED WEB AUDIO API MUSIC ENGINE
           - Waiting: Music-box "Silent Night"
           - Opening: Brass-like fanfare + celesta chime arpeggio
-          - Opened: Synthesized "Swan Lake" (Act II, No. 10) OR hosted
-            ./last-night-on-earth.mp3 / .ogg (with piano ballad fallback)
+          - Opened: Hosted ./last-night-on-earth.mp3 / .ogg (with gentle
+            piano ballad fallback) OR synthesized "Swan Lake" (Act II, No. 10)
        ===================================================================== */
     const MusicEngine = {
       ctx: null,
       masterGain: null,
-      isPlaying: false,
+      isPlaying: true,
       mode: 'waiting',
-      selectedTrack: 'last-night-on-earth', // 'last-night-on-earth' | 'swan-lake'
+      selectedTrack: 'last-night-on-earth',
       customSongEl: new Audio(),
       hasCustomSong: false,
       autoSongChecked: false,
       loopTimer: null,
       stepIndex: 0,
+      hasStartedPlayback: false,
 
       noteFreq(note) {
         if (!note) return 0;
@@ -933,7 +938,6 @@
         this.stopLoop();
         this.mode = 'opened';
         this.stepIndex = 0;
-        // Gentle, warm piano ballad chord-arpeggio fallback when no MP3 is loaded
         const progression = [
           [['G3', 'B3', 'D4'], 'G4', 900],
           [['G3', 'B3', 'D4'], 'F#4', 450],
@@ -994,8 +998,21 @@
             return;
           }
           this.isPlaying = true;
+          this.hasStartedPlayback = true;
           musicToggle.classList.add('music-on');
           musicLabel.textContent = 'Sound On';
+          if (isOpened) {
+            this.startOpenedMusic();
+          } else {
+            this.startWaitingLoop();
+          }
+        }
+      },
+
+      autoStartOnInteraction() {
+        if (!this.isPlaying || this.hasStartedPlayback) return;
+        if (this.init()) {
+          this.hasStartedPlayback = true;
           if (isOpened) {
             this.startOpenedMusic();
           } else {
@@ -1010,29 +1027,35 @@
     musicToggle.addEventListener('click', () => MusicEngine.toggle());
     trackSelect.addEventListener('change', (e) => MusicEngine.setTrack(e.target.value));
 
+    // Attempt immediate start; fallback to first user interaction for browser autoplay rules
+    MusicEngine.autoStartOnInteraction();
+    ['click', 'touchstart', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (MusicEngine.isPlaying && (!MusicEngine.ctx || MusicEngine.ctx.state === 'suspended' || !MusicEngine.hasStartedPlayback)) {
+          MusicEngine.autoStartOnInteraction();
+        }
+      }, { once: true, passive: true });
+    });
+
     /* =====================================================================
-       3. COUNTDOWN & OPENING / RESET SEQUENCES
+       3. COUNTDOWN TIMER & ENVELOPE OPENING SEQUENCE
        ===================================================================== */
     function updateCountdown() {
       const now = new Date();
       const diff = TARGET_DATE - now;
-
       if (diff <= 0) {
         cdDays.textContent = '00';
         cdHours.textContent = '00';
         cdMinutes.textContent = '00';
         cdSeconds.textContent = '00';
-        if (!isOpened) {
-          openLetterSequence();
-        }
+        statusSubtitle.textContent = 'Christmas Midnight has arrived · Tap the seal to open';
         return;
       }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
       cdDays.textContent = pad(days);
       cdHours.textContent = pad(hours);
       cdMinutes.textContent = pad(minutes);
@@ -1042,13 +1065,11 @@
     function openLetterSequence() {
       if (isOpened) return;
       isOpened = true;
-
       countdownSection.style.display = 'none';
-      statusSubtitle.textContent = 'Merry Christmas · Opened with Love';
-      envelopeHint.textContent = 'Opening your Christmas letter…';
+      envelopeHint.textContent = 'Opening…';
+      statusSubtitle.textContent = 'Merry Christmas, my love';
 
       if (MusicEngine.isPlaying) {
-        MusicEngine.stopLoop();
         MusicEngine.playFanfare();
       }
 
