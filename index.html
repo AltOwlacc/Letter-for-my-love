@@ -35,9 +35,14 @@
       min-height: 100vh;
       width: 100%;
       font-family: "Times New Roman", Times, Georgia, serif;
-      background: linear-gradient(180deg, #020814 0%, #05162b 38%, #0a253d 68%, #0f3044 100%);
+      background: linear-gradient(180deg, #1a0f1f 0%, #4b1d24 28%, #9c3b1b 55%, #e37425 78%, #ffb75e 100%);
       color: #f4ecda;
       overflow-x: hidden;
+      transition: background 1s ease;
+    }
+
+    body.mode-eve {
+      background: linear-gradient(180deg, #020814 0%, #05162b 38%, #0a253d 68%, #0f3044 100%);
     }
 
     body {
@@ -89,11 +94,11 @@
 
     /* Countdown Cards */
     .countdown-box {
-      background: rgba(6, 24, 42, 0.62);
-      border: 1px solid rgba(212, 175, 85, 0.42);
+      background: rgba(6, 24, 42, 0.56);
+      border: 1px solid rgba(212, 175, 85, 0.48);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 12px rgba(90, 220, 180, 0.08);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 12px rgba(255, 190, 110, 0.1);
     }
 
     /* =====================================================================
@@ -115,8 +120,15 @@
       box-shadow:
         0 26px 54px rgba(0, 0, 0, 0.6),
         0 8px 20px rgba(0, 0, 0, 0.42),
-        0 0 40px rgba(45, 220, 175, 0.12);
+        0 0 40px rgba(255, 165, 85, 0.16);
       transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+
+    body.mode-eve .envelope-wrapper {
+      box-shadow:
+        0 26px 54px rgba(0, 0, 0, 0.6),
+        0 8px 20px rgba(0, 0, 0, 0.42),
+        0 0 40px rgba(45, 220, 175, 0.12);
     }
 
     /* Subtle shake when clicked while locked */
@@ -338,9 +350,16 @@
       padding: 3.2rem 2.2rem 2.8rem;
       box-shadow:
         0 28px 65px rgba(0, 0, 0, 0.65),
-        0 0 42px rgba(72, 224, 180, 0.14),
+        0 0 42px rgba(255, 165, 85, 0.2),
         inset 0 0 24px rgba(176, 142, 82, 0.2);
       overflow: hidden;
+    }
+
+    body.mode-eve .parchment-sheet {
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.65),
+        0 0 42px rgba(72, 224, 180, 0.14),
+        inset 0 0 24px rgba(176, 142, 82, 0.2);
     }
 
     @media (min-width: 640px) {
@@ -401,9 +420,9 @@
     }
   </style>
 </head>
-<body>
+<body class="mode-day">
 
-  <!-- Animated Polar Landscape & Aurora Borealis Background Canvas -->
+  <!-- Animated Polar Landscape & Sunrise / Aurora Background Canvas -->
   <canvas id="polar-canvas" aria-hidden="true"></canvas>
 
   <!-- Friendly Toast Message (replaces alert) -->
@@ -414,13 +433,13 @@
 
     <!-- Header & Title -->
     <header id="page-header" class="text-center px-2">
-      <p class="tnr-spaced text-xs sm:text-sm text-[#a6ebd4] mb-1 drop-shadow">
-        ✦ A Winter Keepsake ✦
+      <p id="header-kicker" class="tnr-spaced text-xs sm:text-sm text-[#ffd4a3] mb-1 drop-shadow">
+        ✦ Christmas Day Keepsake ✦
       </p>
       <h1 class="tnr-italic-bold text-3xl sm:text-5xl text-[#f9eed2] drop-shadow-lg">
         To My love, Jisel, Mrs Reeler
       </h1>
-      <p id="status-subtitle" class="tnr-smallcaps text-sm sm:text-base text-[#d9e8f2] mt-2 opacity-90">
+      <p id="status-subtitle" class="tnr-smallcaps text-sm sm:text-base text-[#f5e6d8] mt-2 opacity-90">
         Sealed until Christmas Midnight · December 25, 2026
       </p>
     </header>
@@ -430,19 +449,19 @@
       <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
         <div id="cd-box-days" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
           <div id="cd-days" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
-          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Days</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#e8d5c2] mt-0.5">Days</div>
         </div>
         <div id="cd-box-hours" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
           <div id="cd-hours" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
-          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Hours</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#e8d5c2] mt-0.5">Hours</div>
         </div>
         <div id="cd-box-minutes" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
           <div id="cd-minutes" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
-          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Minutes</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#e8d5c2] mt-0.5">Minutes</div>
         </div>
         <div id="cd-box-seconds" class="countdown-box rounded-xl py-3 px-1 cursor-default select-none">
           <div id="cd-seconds" class="text-2xl sm:text-3xl font-bold text-[#f4e2b3]">00</div>
-          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#b8d8e8] mt-0.5">Seconds</div>
+          <div class="tnr-smallcaps text-[0.7rem] sm:text-xs text-[#e8d5c2] mt-0.5">Seconds</div>
         </div>
       </div>
     </section>
@@ -567,7 +586,7 @@
           </svg>
         </button>
       </div>
-      <p id="envelope-hint" class="text-center text-xs sm:text-sm italic text-[#cde4f0] mt-5 opacity-85">
+      <p id="envelope-hint" class="text-center text-xs sm:text-sm italic text-[#f5e3d0] mt-5 opacity-85">
         Tap the orange hibiscus seal…
       </p>
     </section>
@@ -633,13 +652,47 @@
 
         <!-- Letter Heading -->
         <div class="text-center mb-6">
-          <p class="tnr-spaced text-xs text-[#8f6a2b]">December 25, 2026</p>
-          <h2 class="tnr-italic-bold text-2xl sm:text-3xl text-[#2d1f14] mt-1">Merry Christmas</h2>
+          <p id="letter-date-label" class="tnr-spaced text-xs text-[#8f6a2b]">December 25, 2026 · Christmas Day</p>
+          <h2 id="letter-heading" class="tnr-italic-bold text-2xl sm:text-3xl text-[#2d1f14] mt-1">Merry Christmas</h2>
           <div class="w-24 h-px bg-[#c9a24a] mx-auto mt-3 opacity-80"></div>
         </div>
 
-        <!-- Personal Christmas Letter Body -->
-        <div class="letter-body text-[#38281c] text-base sm:text-[1.08rem] leading-[1.85] space-y-5 relative z-10">
+        <!-- Personal Christmas Day Letter Body (DEFAULT) -->
+        <div id="letter-body-day" class="letter-body text-[#38281c] text-base sm:text-[1.08rem] leading-[1.85] space-y-5 relative z-10">
+          <p>
+            Good morning, or good night, depending on when you read this. It&rsquo;s finally Christmas Day, so once more, Merry Christmas, my love. Even though we may not be close to each other today, I&rsquo;ll still spend it as if you&rsquo;re right here with me.
+          </p>
+
+          <p>
+            This year has been full of surprises, and meeting you was the most pleasant of them all. I still remember our first time meeting: your slightly tired demeanor and my shy persona. We barely had anything in common, yet we made that meeting work. We talked, we played, and we talked more. I didn&rsquo;t even notice the time flying by. We had our first hello and goodbye that day.
+          </p>
+
+          <p>
+            I&rsquo;ll be honest, I didn&rsquo;t love you at first or anything. I barely even liked you back then because I wanted to know you more before fully committing my feelings. But as the days went by, we talked more, got to know each other more, and met again. Slowly, I realized that I was bound to fall in love with you, and I did. We became official and went on more dates, most of them very spontaneous, and with each meeting, the more I dreaded parting ways with you. The deeper I get to know you, the surer I am about my decision to love you wholeheartedly.
+          </p>
+
+          <p>
+            This Christmas is a special one. I wish we could spend it together: waking up late, eating lunch side by side, spending time in your bed scrolling through your reels, talking, and watching a movie. All cuddled up, feeling each other&rsquo;s warmth, whispering I love yous to each other.
+          </p>
+
+          <p>
+            Until then, my love, let&rsquo;s enjoy this holiday and know that I miss you a little more today. Eat a lot, drink responsibly, spend time with your family, and just enjoy your day.
+          </p>
+
+          <p>
+            To us, my love. Merry Christmas, and enjoy your day.
+          </p>
+
+          <div class="pt-4 text-right">
+            <p class="italic text-[#5e4632]">Forever yours,</p>
+            <p class="tnr-italic-bold text-xl sm:text-2xl text-[#261a12] mt-1">
+              Dennis, Reeler
+            </p>
+          </div>
+        </div>
+
+        <!-- Personal Christmas Eve Letter Body (TOGGLED) -->
+        <div id="letter-body-eve" class="letter-body hidden text-[#38281c] text-base sm:text-[1.08rem] leading-[1.85] space-y-5 relative z-10">
           <p class="tnr-italic-bold text-xl text-[#261a12]">
             Merry Christmas, my love,
           </p>
@@ -714,6 +767,15 @@
     </div>
   </div>
 
+  <!-- Discreet Letter Edition Toggle (Bottom-Right): Christmas Day (default) / Christmas Eve -->
+  <div class="fixed bottom-4 right-4 z-30">
+    <button id="edition-toggle" type="button" aria-label="Switch between Christmas Day and Christmas Eve letter"
+      class="flex items-center gap-2 px-4 py-2 rounded-full bg-[#2e1410]/80 border border-[#d4af55]/60 text-[#f9eed2] text-xs sm:text-sm tnr-smallcaps backdrop-blur-md shadow-lg hover:bg-[#472018] transition cursor-pointer">
+      <span id="edition-icon" aria-hidden="true">☀</span>
+      <span id="edition-label">Christmas Eve</span>
+    </button>
+  </div>
+
   <script>
     /* =====================================================================
        1. TIME-LOCK CONFIGURATION & DOM REFERENCES
@@ -721,22 +783,31 @@
     const TARGET_DATE = new Date(2026, 11, 25, 0, 0, 0); // Dec 25, 2026 00:00:00 local time
     let isOpened = false;
     let toastTimer = null;
+    // 'day' = Christmas Day (orange sunrise, default), 'eve' = Christmas Eve (aurora)
+    let letterEdition = 'day';
 
     const cdDays = document.getElementById('cd-days');
     const cdHours = document.getElementById('cd-hours');
     const cdMinutes = document.getElementById('cd-minutes');
     const cdSeconds = document.getElementById('cd-seconds');
     const countdownSection = document.getElementById('countdown-section');
+    const headerKicker = document.getElementById('header-kicker');
     const statusSubtitle = document.getElementById('status-subtitle');
     const envelopeSection = document.getElementById('envelope-section');
     const envelopeWrapper = document.getElementById('envelope-wrapper');
     const hibiscusSeal = document.getElementById('hibiscus-seal');
     const envelopeHint = document.getElementById('envelope-hint');
     const letterContainer = document.getElementById('letter-container');
+    const letterDateLabel = document.getElementById('letter-date-label');
+    const letterBodyDay = document.getElementById('letter-body-day');
+    const letterBodyEve = document.getElementById('letter-body-eve');
     const replayBtn = document.getElementById('replay-btn');
     const musicToggle = document.getElementById('music-toggle');
     const musicLabel = document.getElementById('music-label');
     const trackSelect = document.getElementById('track-select');
+    const editionToggle = document.getElementById('edition-toggle');
+    const editionIcon = document.getElementById('edition-icon');
+    const editionLabel = document.getElementById('edition-label');
     const toastEl = document.getElementById('toast');
 
     function showToast(msg) {
@@ -753,6 +824,38 @@
     function isUnlocked() {
       return new Date() >= TARGET_DATE;
     }
+
+    /* Switch between Christmas Day (default) and Christmas Eve */
+    function setEdition(mode) {
+      letterEdition = mode;
+      if (mode === 'day') {
+        document.body.classList.remove('mode-eve');
+        document.body.classList.add('mode-day');
+        headerKicker.textContent = '✦ Christmas Day Keepsake ✦';
+        headerKicker.className = 'tnr-spaced text-xs sm:text-sm text-[#ffd4a3] mb-1 drop-shadow';
+        letterDateLabel.textContent = 'December 25, 2026 · Christmas Day';
+        letterBodyDay.classList.remove('hidden');
+        letterBodyEve.classList.add('hidden');
+        editionIcon.textContent = '✦';
+        editionLabel.textContent = 'Christmas Eve';
+        editionToggle.className = 'flex items-center gap-2 px-4 py-2 rounded-full bg-[#2e1410]/80 border border-[#d4af55]/60 text-[#f9eed2] text-xs sm:text-sm tnr-smallcaps backdrop-blur-md shadow-lg hover:bg-[#472018] transition cursor-pointer';
+      } else {
+        document.body.classList.remove('mode-day');
+        document.body.classList.add('mode-eve');
+        headerKicker.textContent = '✦ A Winter Keepsake ✦';
+        headerKicker.className = 'tnr-spaced text-xs sm:text-sm text-[#a6ebd4] mb-1 drop-shadow';
+        letterDateLabel.textContent = 'December 25, 2026 · Christmas Eve';
+        letterBodyEve.classList.remove('hidden');
+        letterBodyDay.classList.add('hidden');
+        editionIcon.textContent = '☀';
+        editionLabel.textContent = 'Christmas Day';
+        editionToggle.className = 'flex items-center gap-2 px-4 py-2 rounded-full bg-[#071c30]/80 border border-[#d4af55]/60 text-[#f4e2b3] text-xs sm:text-sm tnr-smallcaps backdrop-blur-md shadow-lg hover:bg-[#0d2d4a] transition cursor-pointer';
+      }
+    }
+
+    editionToggle.addEventListener('click', () => {
+      setEdition(letterEdition === 'day' ? 'eve' : 'day');
+    });
 
     /* =====================================================================
        2. SELF-CONTAINED WEB AUDIO API MUSIC ENGINE
@@ -1149,7 +1252,7 @@
     document.getElementById('cd-box-seconds').addEventListener('click', () => handleSecretTap('seconds'));
 
     /* =====================================================================
-       5. POLAR LANDSCAPE & AURORA BOREALIS CANVAS
+       5. POLAR LANDSCAPE: ORANGE SUNRISE (DEFAULT) & AURORA BOREALIS (EVE)
        ===================================================================== */
     const canvas = document.getElementById('polar-canvas');
     const ctx = canvas.getContext('2d');
@@ -1188,6 +1291,47 @@
       }));
     }
 
+    function drawOrangeSunrise() {
+      const horizonY = height * 0.72;
+      const sunX = width * 0.5;
+      const sunY = horizonY - 12 + Math.sin(auroraTime * 0.25) * 6;
+
+      // Soft warm atmospheric sky wash
+      const skyGlow = ctx.createRadialGradient(sunX, sunY, 20, sunX, sunY, Math.max(width, height) * 0.72);
+      skyGlow.addColorStop(0, 'rgba(255, 224, 150, 0.85)');
+      skyGlow.addColorStop(0.22, 'rgba(255, 148, 56, 0.6)');
+      skyGlow.addColorStop(0.48, 'rgba(214, 78, 34, 0.35)');
+      skyGlow.addColorStop(1, 'rgba(26, 15, 31, 0)');
+      ctx.fillStyle = skyGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Sun disc peeking over horizon
+      const sunRadius = Math.min(width, height) * 0.11;
+      const discGrad = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.1, sunX, sunY, sunRadius);
+      discGrad.addColorStop(0, 'rgba(255, 248, 214, 0.95)');
+      discGrad.addColorStop(0.6, 'rgba(255, 186, 82, 0.9)');
+      discGrad.addColorStop(1, 'rgba(255, 120, 38, 0)');
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+      ctx.fillStyle = discGrad;
+      ctx.fill();
+
+      // Gentle drifting sunrise cloud ribbons
+      for (let i = 0; i < 3; i++) {
+        const cy = height * (0.28 + i * 0.13);
+        const shift = Math.sin(auroraTime * (0.35 + i * 0.1) + i) * 35;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(width * (0.25 + i * 0.25) + shift, cy, width * 0.22, 16 + i * 6, 0, 0, Math.PI * 2);
+        const cGrad = ctx.createLinearGradient(0, cy - 20, 0, cy + 20);
+        cGrad.addColorStop(0, 'rgba(255, 210, 140, 0.18)');
+        cGrad.addColorStop(1, 'rgba(255, 110, 48, 0.04)');
+        ctx.fillStyle = cGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     function drawAuroraRibbon(baseY, amplitude, speed, colorTop, colorBottom, waveScale) {
       ctx.save();
       ctx.beginPath();
@@ -1219,13 +1363,13 @@
       ctx.restore();
     }
 
-    function drawPineTree(x, baseY, treeHeight) {
+    function drawPineTree(x, baseY, treeHeight, isDay) {
       ctx.save();
       for (let i = 0; i < 4; i++) {
         const topY = baseY - treeHeight + i * (treeHeight * 0.22);
         const layerH = treeHeight * 0.36;
         const halfW = (i + 1) * (treeHeight * 0.14);
-        ctx.fillStyle = '#071b24';
+        ctx.fillStyle = isDay ? '#26130e' : '#071b24';
         ctx.beginPath();
         ctx.moveTo(x, topY);
         ctx.lineTo(x - halfW, topY + layerH);
@@ -1233,7 +1377,7 @@
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = 'rgba(205, 232, 248, 0.22)';
+        ctx.fillStyle = isDay ? 'rgba(255, 200, 140, 0.22)' : 'rgba(205, 232, 248, 0.22)';
         ctx.beginPath();
         ctx.moveTo(x, topY);
         ctx.lineTo(x - halfW * 0.55, topY + layerH * 0.45);
@@ -1244,7 +1388,7 @@
       ctx.restore();
     }
 
-    function drawPolarLandscape() {
+    function drawPolarLandscape(isDay) {
       const horizonY = height * 0.72;
 
       ctx.beginPath();
@@ -1260,9 +1404,15 @@
       ctx.lineTo(width, height);
       ctx.closePath();
       const mtnGrad = ctx.createLinearGradient(0, horizonY - 110, 0, height);
-      mtnGrad.addColorStop(0, '#133147');
-      mtnGrad.addColorStop(0.5, '#0b2234');
-      mtnGrad.addColorStop(1, '#061522');
+      if (isDay) {
+        mtnGrad.addColorStop(0, '#5e271c');
+        mtnGrad.addColorStop(0.5, '#3b1814');
+        mtnGrad.addColorStop(1, '#1f0d0c');
+      } else {
+        mtnGrad.addColorStop(0, '#133147');
+        mtnGrad.addColorStop(0.5, '#0b2234');
+        mtnGrad.addColorStop(1, '#061522');
+      }
       ctx.fillStyle = mtnGrad;
       ctx.fill();
 
@@ -1274,37 +1424,47 @@
       ctx.lineTo(width, height);
       ctx.closePath();
       const snowGrad = ctx.createLinearGradient(0, horizonY - 10, 0, height);
-      snowGrad.addColorStop(0, 'rgba(186, 224, 240, 0.36)');
-      snowGrad.addColorStop(0.32, 'rgba(42, 92, 118, 0.72)');
-      snowGrad.addColorStop(1, '#061621');
+      if (isDay) {
+        snowGrad.addColorStop(0, 'rgba(255, 198, 130, 0.42)');
+        snowGrad.addColorStop(0.32, 'rgba(130, 58, 38, 0.78)');
+        snowGrad.addColorStop(1, '#1a0c0a');
+      } else {
+        snowGrad.addColorStop(0, 'rgba(186, 224, 240, 0.36)');
+        snowGrad.addColorStop(0.32, 'rgba(42, 92, 118, 0.72)');
+        snowGrad.addColorStop(1, '#061621');
+      }
       ctx.fillStyle = snowGrad;
       ctx.fill();
 
       const baseH = Math.min(110, Math.max(65, height * 0.14));
-      drawPineTree(width * 0.04, horizonY + 42, baseH);
-      drawPineTree(width * 0.09, horizonY + 52, baseH * 0.78);
-      drawPineTree(width * 0.93, horizonY + 48, baseH * 0.9);
-      drawPineTree(width * 0.97, horizonY + 40, baseH * 0.72);
+      drawPineTree(width * 0.04, horizonY + 42, baseH, isDay);
+      drawPineTree(width * 0.09, horizonY + 52, baseH * 0.78, isDay);
+      drawPineTree(width * 0.93, horizonY + 48, baseH * 0.9, isDay);
+      drawPineTree(width * 0.97, horizonY + 40, baseH * 0.72, isDay);
     }
 
     function animate() {
       ctx.clearRect(0, 0, width, height);
       auroraTime += 0.012;
+      const isDay = letterEdition === 'day';
 
-      for (const s of stars) {
-        s.phase += s.speed;
-        const alpha = 0.22 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(235, 248, 255, ${alpha})`;
-        ctx.fill();
+      if (isDay) {
+        drawOrangeSunrise();
+      } else {
+        for (const s of stars) {
+          s.phase += s.speed;
+          const alpha = 0.22 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(235, 248, 255, ${alpha})`;
+          ctx.fill();
+        }
+        drawAuroraRibbon(height * 0.34, 28, 0.85, 'rgba(130, 80, 220, 0.14)', 'rgba(32, 230, 175, 0.28)', 0.0038);
+        drawAuroraRibbon(height * 0.42, 34, 0.62, 'rgba(42, 200, 230, 0.16)', 'rgba(56, 238, 150, 0.22)', 0.0031);
+        drawAuroraRibbon(height * 0.28, 20, 1.05, 'rgba(200, 90, 210, 0.10)', 'rgba(60, 220, 195, 0.18)', 0.0046);
       }
 
-      drawAuroraRibbon(height * 0.34, 28, 0.85, 'rgba(130, 80, 220, 0.14)', 'rgba(32, 230, 175, 0.28)', 0.0038);
-      drawAuroraRibbon(height * 0.42, 34, 0.62, 'rgba(42, 200, 230, 0.16)', 'rgba(56, 238, 150, 0.22)', 0.0031);
-      drawAuroraRibbon(height * 0.28, 20, 1.05, 'rgba(200, 90, 210, 0.10)', 'rgba(60, 220, 195, 0.18)', 0.0046);
-
-      drawPolarLandscape();
+      drawPolarLandscape(isDay);
 
       for (const f of snowflakes) {
         f.wobble += f.wobbleSpeed;
@@ -1318,7 +1478,9 @@
         if (f.x < -6) f.x = width + 6;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+        ctx.fillStyle = isDay
+          ? `rgba(255, 236, 205, ${f.opacity})`
+          : `rgba(255, 250, 240, ${f.opacity})`;
         ctx.fill();
       }
 
